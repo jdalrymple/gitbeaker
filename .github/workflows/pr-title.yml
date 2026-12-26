@@ -3,8 +3,9 @@
 name: 'PR Title'
 
 on:
-  # pull_request_target so fork PRs can report a status. Safe here: no PR code is checked out.
-  pull_request_target:
+  # pull_request, not pull_request_target: this only reads the PR title from the event, so it
+  # needs no secrets or write access, even for fork PRs.
+  pull_request:
     types: [opened, edited, synchronize, reopened]
 
 permissions:
