@@ -54,7 +54,7 @@ describe('JobArtifacts.downloadArchive', () => {
       service,
       `projects/1/jobs/artifacts/ref1/download`,
       {
-        searchParams: {},
+        searchParams: { job: 'job1' },
         showExpanded: undefined,
         sudo: undefined,
       },
@@ -69,6 +69,7 @@ describe('JobArtifacts.downloadArchive', () => {
       `projects/1/jobs/artifacts/ref1/download`,
       {
         searchParams: {
+          job: 'job1',
           jobToken: 'token',
         },
         showExpanded: undefined,
@@ -114,7 +115,7 @@ describe('JobArtifacts.downloadArchive', () => {
       service,
       `projects/1/jobs/artifacts/ref1/raw/path`,
       {
-        searchParams: {},
+        searchParams: { job: 'job1' },
         showExpanded: undefined,
         sudo: undefined,
       },
@@ -134,6 +135,7 @@ describe('JobArtifacts.downloadArchive', () => {
       `projects/1/jobs/artifacts/ref1/raw/path`,
       {
         searchParams: {
+          job: 'job1',
           jobToken: 'token',
         },
         showExpanded: undefined,
@@ -154,6 +156,7 @@ describe('JobArtifacts.downloadArchive', () => {
       `projects/1/jobs/artifacts/ref1/download`,
       {
         searchParams: {
+          job: 'job1',
           searchRecentSuccessfulPipelines: true,
         },
         showExpanded: undefined,
@@ -175,6 +178,7 @@ describe('JobArtifacts.downloadArchive', () => {
       `projects/1/jobs/artifacts/ref1/raw/path`,
       {
         searchParams: {
+          job: 'job1',
           searchRecentSuccessfulPipelines: true,
         },
         showExpanded: undefined,
@@ -197,6 +201,7 @@ describe('JobArtifacts.downloadArchive', () => {
       `projects/1/jobs/artifacts/ref1/raw/path`,
       {
         searchParams: {
+          job: 'job1',
           jobToken: 'token',
           searchRecentSuccessfulPipelines: true,
         },
@@ -242,6 +247,7 @@ describe('JobArtifacts.downloadArchive', () => {
       {
         asStream: true,
         searchParams: {
+          job: 'job1',
           jobToken: 'token',
         },
         showExpanded: undefined,

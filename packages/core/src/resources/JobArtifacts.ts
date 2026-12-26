@@ -86,7 +86,7 @@ export class JobArtifacts<C extends boolean = false> extends BaseResource<C> {
       sudo,
       showExpanded,
       asStream,
-      searchParams,
+      searchParams: job ? { job, ...searchParams } : searchParams,
     });
   }
 
