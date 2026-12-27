@@ -1,5 +1,50 @@
 # @gitbeaker/requester-utils
 
+## 44.2.1
+
+### Patch Changes
+
+- fix(types): Allow all GitLab state values in StateEventSchema ([#3914](https://github.com/jdalrymple/gitbeaker/pull/3914)) ([@pataar](https://github.com/pataar))
+
+  ## Problem
+
+  The [resource state events endpoints](https://docs.gitlab.com/api/resource_state_events/) (`IssueStateEvents`, `MergeRequestStateEvents`) can return more `state` values than `StateEventSchema` allows. For an issue that was reopened, GitLab returns `"state": "reopened"`:
+
+  ```json
+  {
+    "id": 143,
+    "user": { "id": 1, "username": "jane", "...": "..." },
+    "created_at": "2024-01-29T14:26:49.909+01:00",
+    "resource_type": "Issue",
+    "resource_id": 456,
+    "source_commit": null,
+    "source_merge_request_id": null,
+    "state": "reopened"
+  }
+  ```
+
+  An issue that was closed and reopened a few times lists `closed`, `reopened`, `closed`, `reopened`, … Observed on a self-managed GitLab instance.
+
+  The docs page only shows `opened` and `closed` in its examples, but GitLab defines the full set on the model itself. `ResourceStateEvent` declares ([`app/models/resource_state_event.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/models/resource_state_event.rb)):
+
+  ```ruby
+  enum :state, Issue.available_states.merge(MergeRequest.available_states).merge(reopened: 5)
+  ```
+
+  That gives five values:
+
+  - `opened`, `closed`: issue and merge request states
+  - `merged`, `locked`: merge request states. `MergeRequestStateEvents` shares this schema, so these come back for merge requests (`merged` whenever one is merged)
+  - `reopened`: added on top for reopen events
+
+  `StateEventSchema` types the field as `state: 'opened' | 'closed'`, so `event.state === 'reopened'` (or `'merged'`) fails to compile with "This comparison appears to be unintentional", and consumers have to cast to `string` to handle these events.
+
+  ## Change
+
+  `state: 'opened' | 'closed'` → `state: 'opened' | 'closed' | 'reopened' | 'merged' | 'locked'`.
+
+  Types only, no runtime change. Nothing inside gitbeaker reads the field. The only consumer code this can flag is an exhaustive `switch` over `state`, which now has to handle the values it was already receiving at runtime.
+
 ## 44.2.0
 
 ### Minor Changes
