@@ -1,6 +1,6 @@
 {
   "name": "@gitbeaker/rest",
-  "version": "44.1.10",
+  "version": "44.2.0",
   "description": "Cross Platform implementation of the GitLab API",
   "license": "MIT",
   "engines": {

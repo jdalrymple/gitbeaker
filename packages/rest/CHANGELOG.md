@@ -1,5 +1,52 @@
 # @gitbeaker/requester-rest
 
+## 44.2.0
+
+### Minor Changes
+
+- feat: Support asStream in JobArtifacts.downloadArchive ([#3913](https://github.com/jdalrymple/gitbeaker/pull/3913)) ([@kang8](https://github.com/kang8))
+
+  > Stacked on [#3912](https://github.com/jdalrymple/gitbeaker/issues/3912), which makes `asStream` reach the requester again. Without it this option has no effect. This PR contains [#3912](https://github.com/jdalrymple/gitbeaker/issues/3912)'s commit; the change to review is the last commit, `feat: Support asStream in JobArtifacts.downloadArchive`. I will rebase once [#3912](https://github.com/jdalrymple/gitbeaker/issues/3912) is merged.
+
+  `JobArtifacts.downloadArchive` now accepts `asStream`, with an overload that returns `ReadableStream` when it is `true`. This follows the existing [`Repositories.showArchive` overloads](https://github.com/jdalrymple/gitbeaker/blob/30704369fb0ac416ed5c353611fac35eac2e9b02/packages/core/src/resources/Repositories.ts#L241-L287).
+
+  ### Why
+
+  GitLab's [Download a single artifact file by job ID](https://docs.gitlab.com/api/job_artifacts/#download-a-single-artifact-file-by-job-id) endpoint "sends a single artifact file" extracted from the archive, whatever its type. Without `asStream`, the requester [parses the body by its content type](https://github.com/jdalrymple/gitbeaker/blob/30704369fb0ac416ed5c353611fac35eac2e9b02/packages/rest/src/Requester.ts#L11-L24), so a JSON artifact comes back as a parsed object and a text artifact as a string. Reading it as a stream is the only way to get the file's raw bytes.
+
+  Up to v43 the option worked here untyped, because [the method forwarded every extra option to the request helper](https://github.com/jdalrymple/gitbeaker/blob/8e9bcd9f709bac69ac7e723419906752dfad2181/packages/core/src/resources/JobArtifacts.ts#L31-L55). Since [#3645](https://github.com/jdalrymple/gitbeaker/issues/3645) the method [collects unknown options into `searchParams`](https://github.com/jdalrymple/gitbeaker/blob/30704369fb0ac416ed5c353611fac35eac2e9b02/packages/core/src/resources/JobArtifacts.ts#L23-L77), so `asStream` is sent to GitLab as a query param instead.
+
+  The options union moves into an exported `DownloadArchiveOptions` type so the overloads can share it.
+
+  ### Tests
+  - `asStream` reaches the request helper for both the job ID and the job name + ref forms.
+  - `expectTypeOf` checks that the response is a `ReadableStream` with `asStream: true` and a `Blob` without it.
+  - Together with [#3912](https://github.com/jdalrymple/gitbeaker/issues/3912), I checked the built `@gitbeaker/rest` against a stubbed `fetch` returning `application/json`: `downloadArchive(1, { jobId, artifactPath, asStream: true })` resolves to a `ReadableStream` holding the raw JSON.
+
+### Patch Changes
+
+- fix: Pass asStream through to the requester ([#3912](https://github.com/jdalrymple/gitbeaker/pull/3912)) ([@kang8](https://github.com/kang8))
+
+  Since v44.0.0, passing `asStream: true` no longer returns a stream. This affects every method that offers `asStream`: `Repositories.showArchive`, `ProjectImportExports.download`, `GroupImportExports.download` and `GroupPlaceholderReassignments.all`.
+
+  ### Cause
+  - In v43.8.0, `RequestHelper.get` [passed `asStream` to the requester](https://github.com/jdalrymple/gitbeaker/blob/8e9bcd9f709bac69ac7e723419906752dfad2181/packages/core/src/infrastructure/RequestHelper.ts#L282-L295).
+  - The refactor in [#3645](https://github.com/jdalrymple/gitbeaker/issues/3645) ([19ce619](https://github.com/jdalrymple/gitbeaker/commit/19ce6192c45d4fd6163b79657a172de139b13132)) dropped it from that call. On `main`, `RequestHelper.get` [still reads `asStream` but no longer forwards it](https://github.com/jdalrymple/gitbeaker/blob/30704369fb0ac416ed5c353611fac35eac2e9b02/packages/core/src/infrastructure/RequestHelper.ts#L342-L354).
+  - The requester only returns `response.body` as a stream [when it receives `asStream`](https://github.com/jdalrymple/gitbeaker/blob/30704369fb0ac416ed5c353611fac35eac2e9b02/packages/rest/src/Requester.ts#L56-L67). Otherwise it [parses the body by its content type](https://github.com/jdalrymple/gitbeaker/blob/30704369fb0ac416ed5c353611fac35eac2e9b02/packages/rest/src/Requester.ts#L11-L24): an object for `application/json`, a string for `text/*`, a `Blob` for anything else.
+  - `RequestHelper.get` then hands that parsed body back as the "stream", while the method's type promises a `ReadableStream`.
+
+  ### Changes
+  - `RequestHelper.get` forwards `asStream` to the requester again, as it did in v43.
+  - `ProjectImportExports.download` passes `asStream` to the request helper. It was [spreading it into `searchParams`](https://github.com/jdalrymple/gitbeaker/blob/30704369fb0ac416ed5c353611fac35eac2e9b02/packages/core/src/resources/ProjectImportExports.ts#L75), which sends it to GitLab as a query param, and its unit test expected that. The other methods already [pass it as an option](https://github.com/jdalrymple/gitbeaker/blob/30704369fb0ac416ed5c353611fac35eac2e9b02/packages/core/src/resources/Repositories.ts#L275-L286).
+
+  ### Tests
+
+  The `RequestHelper.get` stream test now asserts that the requester receives `asStream`. Before, the mocked requester returned a stream whatever it was passed, so the test could not catch this regression. The new assertion fails without the fix.
+
+- Updated dependencies []:
+  - @gitbeaker/core@44.2.0
+  - @gitbeaker/requester-utils@44.2.0
+
 ## 44.1.10
 
 ### Patch Changes
