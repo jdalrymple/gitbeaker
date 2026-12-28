@@ -33,6 +33,7 @@ export interface MergeRequestLevelMergeRequestApprovalSchema extends Record<stri
   created_at: string;
   updated_at: string;
   merge_status: string;
+  approved: boolean;
   approvals_required: number;
   approvals_left: number;
   approved_by?: ApprovedByEntitySchema[];

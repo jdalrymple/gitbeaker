@@ -1,5 +1,7 @@
 import { RequesterFn } from '@gitbeaker/requester-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
+
+import type { MergeRequestLevelMergeRequestApprovalSchema } from '../../../src';
 
 import { MergeRequestApprovals } from '../../../src';
 import { RequestHelper } from '../../../src/infrastructure';
@@ -46,6 +48,14 @@ describe('MergeRequestApprovals.showConfiguration', () => {
       'projects/3/merge_requests/1/approvals',
       { showExpanded: undefined, sudo: undefined },
     );
+  });
+});
+
+describe('MergeRequestApprovals schemas', () => {
+  it('should type approved as a boolean on merge request level approvals', () => {
+    expectTypeOf<
+      MergeRequestLevelMergeRequestApprovalSchema['approved']
+    >().toEqualTypeOf<boolean>();
   });
 });
 
