@@ -1,5 +1,61 @@
 # @gitbeaker/core
 
+## 44.2.3
+
+### Patch Changes
+
+- fix: Allow a null description in IssueSchema ([#3916](https://github.com/jdalrymple/gitbeaker/pull/3916)) ([@pataar](https://github.com/pataar))
+
+  Closes [#3798](https://github.com/jdalrymple/gitbeaker/issues/3798)
+
+  ## Problem
+
+  GitLab returns `"description": null` for an issue created without a description. Observed on a self-managed instance, from both the list and the single-issue endpoints of the [issues API](https://docs.gitlab.com/api/issues/):
+
+  ```json
+  {
+    "id": 101,
+    "iid": 1,
+    "project_id": 5,
+    "title": "Example issue",
+    "description": null,
+    "state": "closed",
+    "...": "..."
+  }
+  ```
+
+  The issues API entity exposes the database column as-is ([`lib/api/entities/issuable_entity.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/api/entities/issuable_entity.rb)):
+
+  ```ruby
+  expose :description, documentation: { type: 'String', example: '...' }
+  ```
+
+  and that column is nullable ([`db/structure.sql`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/db/structure.sql)):
+
+  ```sql
+  CREATE TABLE issues (
+      ...
+      description text,
+  ```
+
+  `IssueSchema` types it as `description: string`, so `issue.description.includes(...)` type-checks and then throws at runtime on these issues. Consumers have to cast to `string | null` to handle them safely.
+
+  ## Change
+
+  `description: string` → `description: string | null` in:
+
+  - `IssueSchema`, and through it `IssueSchemaWithBasicLabels` and `IssueSchemaWithExpandedLabels`. That covers the `Issues` responses, the issues a merge request closes or relates to, issue search results and milestone issues.
+  - `IssueLinkSchema`, which declares its own copy of the field. Issue link responses use the same entity (`RelatedIssue < Issue < IssueBasic < IssuableEntity`), and `ExpandedIssueLinkSchema` picks the change up through `MappedOmit<IssueLinkSchema, ...>`.
+
+  The request options (`CreateIssueOptions`, `EditIssueOptions`) are written by hand rather than derived from the schema, so `description?: string` there is unchanged.
+
+  Types only, no runtime change. Code that uses `issue.description` as a plain `string` (calling string methods on it, or passing it where a `string` is required) is now flagged and needs a null check. It could already receive `null` at runtime.
+
+  A possible follow-up: `merge_requests.description` is a nullable `text` column as well, and `MergeRequestBasic` exposes it through the same `IssuableEntity`, so `MergeRequestSchema.description` likely needs the same change. I left it out to keep this PR to issues.
+
+- Updated dependencies []:
+  - @gitbeaker/requester-utils@44.2.3
+
 ## 44.2.2
 
 ### Patch Changes
