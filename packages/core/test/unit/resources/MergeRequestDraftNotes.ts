@@ -80,6 +80,31 @@ describe('MergeRequestDraftNotes.create', () => {
   });
 });
 
+describe('MergeRequestDraftNotes position options', () => {
+  it('should send a text position with numeric line numbers', async () => {
+    const position = {
+      baseSha: 'a',
+      startSha: 'b',
+      headSha: 'c',
+      positionType: 'text',
+      newPath: 'index.js',
+      newLine: 12,
+    } as const;
+
+    await service.create(1, 2, 'note', { position });
+
+    expect(RequestHelper.post()).toHaveBeenCalledWith(
+      service,
+      'projects/1/merge_requests/2/draft_notes',
+      {
+        body: { position, note: 'note' },
+        showExpanded: undefined,
+        sudo: undefined,
+      },
+    );
+  });
+});
+
 describe('MergeRequestDraftNotes.edit', () => {
   it('should request PUT projects/1/merge_requests/2/draft_notes/3', async () => {
     await service.edit(1, 2, 3, { note: 'new' });

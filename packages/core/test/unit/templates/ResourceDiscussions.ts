@@ -72,7 +72,7 @@ describe('ResourceDiscussions.create', () => {
         startSha: 'sha2',
         headSha: 'sha3',
         positionType: 'text',
-        newLine: '1',
+        newLine: 1,
         newPath: 'index.js',
         lineRange: {
           start: {

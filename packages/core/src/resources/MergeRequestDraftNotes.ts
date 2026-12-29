@@ -2,7 +2,6 @@ import { BaseResource } from '@gitbeaker/requester-utils';
 
 import type {
   BaseRequestSearchParams,
-  Camelize,
   GitlabAPIResponse,
   PaginationRequestOptions,
   PaginationRequestSearchParams,
@@ -11,13 +10,15 @@ import type {
   ShowExpanded,
   Sudo,
 } from '../infrastructure';
-import type { DiscussionNotePositionSchema } from '../templates/ResourceDiscussions';
+import type {
+  DiscussionNotePositionOptions,
+  DiscussionNotePositionSchema,
+} from '../templates/ResourceDiscussions';
 
 import { RequestHelper, endpoint } from '../infrastructure';
 
-export type MergeRequestDraftNotePositionSchema = {
-  line_range?: number;
-} & DiscussionNotePositionSchema;
+export type MergeRequestDraftNotePositionSchema = DiscussionNotePositionSchema;
+
 export interface MergeRequestDraftNoteSchema extends Record<string, unknown> {
   id: number;
   author_id: number;
@@ -60,7 +61,7 @@ export class MergeRequestDraftNotes<C extends boolean = false> extends BaseResou
       commitId?: string;
       inReplyToDiscussionId?: number;
       resolveDiscussion?: boolean;
-      position?: Camelize<MergeRequestDraftNotePositionSchema>;
+      position?: DiscussionNotePositionOptions;
     } & ShowExpanded<E> &
       Sudo,
   ): Promise<GitlabAPIResponse<MergeRequestDraftNoteSchema, C, E, void>> {
@@ -83,7 +84,7 @@ export class MergeRequestDraftNotes<C extends boolean = false> extends BaseResou
     draftNoteId: number,
     options?: {
       note?: string;
-      position?: Camelize<MergeRequestDraftNotePositionSchema>;
+      position?: DiscussionNotePositionOptions;
     } & ShowExpanded<E> &
       Sudo,
   ): Promise<GitlabAPIResponse<MergeRequestDraftNoteSchema, C, E, void>> {
