@@ -137,10 +137,14 @@ export interface MergeRequestSchema extends CondensedMergeRequestSchema {
     | 'draft_status'
     | 'external_status_checks'
     | 'mergeable'
+    | 'need_rebase'
     | 'not_approved'
     | 'not_open'
     | 'policies_denied'
-    | 'jira_association_missing';
+    | 'policy_mergability_check'
+    | 'preparing'
+    | 'jira_association_missing'
+    | 'security_policy_violations';
   sha: string;
   merge_commit_sha: string | null;
   squash_commit_sha: string | null;

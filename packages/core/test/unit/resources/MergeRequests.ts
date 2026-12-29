@@ -1,5 +1,7 @@
 import { RequesterFn } from '@gitbeaker/requester-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
+
+import type { ExpandedMergeRequestSchema } from '../../../src';
 
 import { MergeRequests } from '../../../src';
 import { RequestHelper } from '../../../src/infrastructure';
@@ -397,5 +399,30 @@ describe('MergeRequests.rebase', () => {
       'projects/1/merge_requests/2/rebase',
       { body: { skipCi: true }, showExpanded: undefined, sudo: undefined },
     );
+  });
+});
+
+describe('MergeRequestSchema.detailed_merge_status', () => {
+  it('includes every status the GitLab API documents', () => {
+    expectTypeOf<ExpandedMergeRequestSchema['detailed_merge_status']>().toEqualTypeOf<
+      | 'blocked_status'
+      | 'broken_status'
+      | 'checking'
+      | 'unchecked'
+      | 'ci_must_pass'
+      | 'ci_still_running'
+      | 'discussions_not_resolved'
+      | 'draft_status'
+      | 'external_status_checks'
+      | 'mergeable'
+      | 'need_rebase'
+      | 'not_approved'
+      | 'not_open'
+      | 'policies_denied'
+      | 'policy_mergability_check'
+      | 'preparing'
+      | 'jira_association_missing'
+      | 'security_policy_violations'
+    >();
   });
 });
