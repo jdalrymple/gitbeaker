@@ -1,5 +1,26 @@
 # @gitbeaker/cli
 
+## 44.2.4
+
+### Patch Changes
+
+- fix: Send the job name in JobArtifacts.downloadArchive ([#3918](https://github.com/jdalrymple/gitbeaker/pull/3918)) ([@Mikeyp170](https://github.com/Mikeyp170))
+
+  Fixes [#3917](https://github.com/jdalrymple/gitbeaker/issues/3917)
+
+  `JobArtifacts.downloadArchive` left the required `job` query param out of the request when downloading by `job` and `ref`, so GitLab answered with `job is missing`. It is now sent, with or without `artifactPath`. Downloads by `jobId` are unchanged.
+
+  ### Tests
+  - The existing unit tests for the `job` and `ref` forms are named `...?job=:name` but expected a request without `job`. They now expect it, and fail without the fix.
+  - `pnpm test:unit` and `pnpm test:types` pass for `core` and `rest` (run by Claude).
+  - The built `@gitbeaker/rest` was also run by Claude against a local stub server that requires `job`. The e2e tests were not run against a real GitLab instance.
+
+  This change was written, and the tests above were run, by an AI assistant (Claude).
+
+- Updated dependencies []:
+  - @gitbeaker/core@44.2.4
+  - @gitbeaker/rest@44.2.4
+
 ## 44.2.3
 
 ### Patch Changes
