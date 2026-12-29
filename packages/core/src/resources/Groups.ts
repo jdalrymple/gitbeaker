@@ -188,6 +188,13 @@ export type AllProvisionedUsersOptions = {
   createdBefore?: string;
 };
 
+export type AllInvitedGroupsOptions = {
+  minAccessLevel?: Exclude<AccessLevel, AccessLevel.ADMIN>;
+  relation?: 'direct' | 'inherited' | ('direct' | 'inherited')[];
+  search?: string;
+  withCustomAttributes?: boolean;
+};
+
 export class Groups<C extends boolean = false> extends BaseResource<C> {
   all<E extends boolean = false, P extends PaginationTypes = 'keyset'>(
     options: { withCustomAttributes: true } & AllGroupsOptions &
@@ -263,6 +270,55 @@ export class Groups<C extends boolean = false> extends BaseResource<C> {
     const { sudo, showExpanded, maxPages, ...searchParams } = options || {};
 
     return RequestHelper.get<GroupSchema[]>()(this, endpoint`groups/${groupId}/descendant_groups`, {
+      sudo,
+      showExpanded,
+      maxPages,
+      searchParams: searchParams as BaseRequestSearchParams &
+        PaginationRequestSearchParams<P> &
+        PaginationType<P>,
+    });
+  }
+
+  allInvitedGroups<E extends boolean = false, P extends PaginationTypes = 'offset'>(
+    groupId: string | number,
+    options: { withCustomAttributes: true } & AllInvitedGroupsOptions &
+      BaseRequestSearchParams &
+      PaginationRequestOptions<P> &
+      ShowExpanded<E> &
+      Sudo,
+  ): Promise<
+    GitlabAPIResponse<({ custom_attributes: CustomAttributeSchema[] } & GroupSchema)[], C, E, P>
+  >;
+
+  allInvitedGroups<E extends boolean = false, P extends PaginationTypes = 'offset'>(
+    groupId: string | number,
+    options?: AllInvitedGroupsOptions &
+      BaseRequestSearchParams &
+      PaginationRequestOptions<P> &
+      ShowExpanded<E> &
+      Sudo,
+  ): Promise<GitlabAPIResponse<GroupSchema[], C, E, P>>;
+
+  allInvitedGroups<E extends boolean = false, P extends PaginationTypes = 'offset'>(
+    groupId: string | number,
+    options?: AllInvitedGroupsOptions &
+      BaseRequestSearchParams &
+      PaginationRequestOptions<P> &
+      ShowExpanded<E> &
+      Sudo,
+  ): Promise<
+    GitlabAPIResponse<
+      GroupSchema[] | ({ custom_attributes: CustomAttributeSchema[] } & GroupSchema)[],
+      C,
+      E,
+      P
+    >
+  > {
+    const { sudo, showExpanded, maxPages, ...searchParams } = options || {};
+
+    return RequestHelper.get<
+      GroupSchema[] | ({ custom_attributes: CustomAttributeSchema[] } & GroupSchema)[]
+    >()(this, endpoint`groups/${groupId}/invited_groups`, {
       sudo,
       showExpanded,
       maxPages,
