@@ -1,7 +1,9 @@
 import { RequesterFn } from '@gitbeaker/requester-utils';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, expectTypeOf, it, vi } from 'vitest';
 
-import { Groups } from '../../../src';
+import type { CustomAttributeSchema, GroupSchema } from '../../../src';
+
+import { AccessLevel, Groups } from '../../../src';
 import { RequestHelper } from '../../../src/infrastructure';
 
 vi.mock('../../../src/infrastructure/RequestHelper', async () => {
@@ -178,6 +180,83 @@ describe('Groups.allDescendantGroups', () => {
     expect(RequestHelper.get()).toHaveBeenLastCalledWith(service, 'groups/12/descendant_groups', {
       searchParams: {},
     });
+  });
+});
+
+describe('Groups.allInvitedGroups', () => {
+  it('should request GET /groups/:id/invited_groups', async () => {
+    await service.allInvitedGroups(12);
+
+    expect(RequestHelper.get()).toHaveBeenLastCalledWith(service, 'groups/12/invited_groups', {
+      maxPages: undefined,
+      searchParams: {},
+      showExpanded: undefined,
+      sudo: undefined,
+    });
+  });
+
+  it('should URL-encode group paths', async () => {
+    await service.allInvitedGroups('group/subgroup');
+
+    expect(RequestHelper.get()).toHaveBeenLastCalledWith(
+      service,
+      'groups/group%2Fsubgroup/invited_groups',
+      {
+        maxPages: undefined,
+        searchParams: {},
+        showExpanded: undefined,
+        sudo: undefined,
+      },
+    );
+  });
+
+  it('should forward searchParams, pagination, sudo, and showExpanded options', async () => {
+    await service.allInvitedGroups(12, {
+      minAccessLevel: AccessLevel.DEVELOPER,
+      relation: ['direct', 'inherited'],
+      search: 'foo',
+      withCustomAttributes: true,
+      page: 2,
+      perPage: 50,
+      maxPages: 1,
+      sudo: 'admin',
+      showExpanded: true,
+    });
+
+    expect(RequestHelper.get()).toHaveBeenLastCalledWith(service, 'groups/12/invited_groups', {
+      maxPages: 1,
+      searchParams: {
+        minAccessLevel: AccessLevel.DEVELOPER,
+        relation: ['direct', 'inherited'],
+        search: 'foo',
+        withCustomAttributes: true,
+        page: 2,
+        perPage: 50,
+      },
+      showExpanded: true,
+      sudo: 'admin',
+    });
+  });
+
+  it('should forward a single relation string', async () => {
+    await service.allInvitedGroups(12, { relation: 'direct' });
+
+    expect(RequestHelper.get()).toHaveBeenLastCalledWith(service, 'groups/12/invited_groups', {
+      maxPages: undefined,
+      searchParams: { relation: 'direct' },
+      showExpanded: undefined,
+      sudo: undefined,
+    });
+  });
+
+  it('should type custom_attributes on the response only when withCustomAttributes is true', () => {
+    expectTypeOf(
+      service.allInvitedGroups(12, { withCustomAttributes: true }),
+    ).resolves.toEqualTypeOf<({ custom_attributes: CustomAttributeSchema[] } & GroupSchema)[]>();
+    expectTypeOf(service.allInvitedGroups(12)).resolves.toEqualTypeOf<GroupSchema[]>();
+    expectTypeOf(
+      service.allInvitedGroups(12, { withCustomAttributes: false }),
+    ).resolves.toEqualTypeOf<GroupSchema[]>();
   });
 });
 
