@@ -31,8 +31,8 @@ export interface DiscussionNotePositionBaseSchema extends Record<string, unknown
 export interface DiscussionNotePositionTextLineSchema {
   line_code?: string;
   type?: 'new' | 'old';
-  old_line?: number;
-  new_line?: number;
+  old_line?: number | null;
+  new_line?: number | null;
 }
 
 export interface DiscussionNotePositionLineRangeSchema {
@@ -40,20 +40,17 @@ export interface DiscussionNotePositionLineRangeSchema {
   end?: DiscussionNotePositionTextLineSchema;
 }
 
-type DiscussionNotePositionTextBaseSchema = {
+export type DiscussionNotePositionTextSchema = {
   position_type: 'text';
+  new_line?: number | null;
+  old_line?: number | null;
   line_range?: DiscussionNotePositionLineRangeSchema;
 } & DiscussionNotePositionBaseSchema;
 
-export type DiscussionNotePositionTextSchema = {
-  new_line?: number | null;
-  old_line?: number | null;
-} & DiscussionNotePositionTextBaseSchema;
-
 export type DiscussionNotePositionImageSchema = {
   position_type: 'image';
-  width?: string;
-  height?: string;
+  width?: number;
+  height?: number;
   x?: number;
   y?: number;
 } & DiscussionNotePositionBaseSchema;
@@ -88,8 +85,25 @@ export interface DiscussionSchema extends Record<string, unknown> {
   notes?: DiscussionNoteSchema[];
 }
 
+type DiscussionNotePositionTextLineOptionsSchema = {
+  line_code?: string;
+  type?: 'new' | 'old';
+  old_line?: number;
+  new_line?: number;
+};
+
+type DiscussionNotePositionTextOptionsSchema = {
+  position_type: 'text';
+  new_line?: number;
+  old_line?: number;
+  line_range?: {
+    start?: DiscussionNotePositionTextLineOptionsSchema;
+    end?: DiscussionNotePositionTextLineOptionsSchema;
+  };
+} & DiscussionNotePositionBaseSchema;
+
 export type DiscussionNotePositionOptions = Camelize<
-  | ({ new_line?: string; old_line?: string } & DiscussionNotePositionTextBaseSchema)
+  | DiscussionNotePositionTextOptionsSchema
   | DiscussionNotePositionImageSchema
   | DiscussionNotePositionFileSchema
 >;
