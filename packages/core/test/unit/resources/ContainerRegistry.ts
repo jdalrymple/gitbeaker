@@ -65,6 +65,13 @@ describe('ContainerRegistry.removeTag', () => {
       { showExpanded: undefined, sudo: undefined },
     );
   });
+
+  it('should reject an empty tag name before making a request', () => {
+    vi.clearAllMocks();
+
+    expect(() => service.removeTag(1, 2, '')).toThrow('Missing required argument: tagName');
+    expect(RequestHelper.del()).not.toHaveBeenCalled();
+  });
 });
 
 describe('ContainerRegistry.removeTags', () => {
@@ -101,6 +108,13 @@ describe('ContainerRegistry.showTag', () => {
       'projects/1/registry/repositories/2/tags/name',
       { showExpanded: undefined, sudo: undefined },
     );
+  });
+
+  it('should reject an empty tag name before making a request', () => {
+    vi.clearAllMocks();
+
+    expect(() => service.showTag(1, 2, '')).toThrow('Missing required argument: tagName');
+    expect(RequestHelper.get()).not.toHaveBeenCalled();
   });
 });
 
